@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LibTrack - Library Management System</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f4f7fc;
+  color: #172033;
+}
+
+/* HEADER */
+header {
+  background: linear-gradient(135deg, #3949ab, #6a1b9a);
+  color: white;
+  padding: 28px 7%;
+}
+
+header h1 {
+  font-size: 30px;
+}
+
+header p {
+  margin-top: 7px;
+  opacity: .85;
+}
+
+/* MAIN */
+.container {
+  width: 88%;
+  max-width: 1200px;
+  margin: 30px auto;
+}
+
+/* DASHBOARD */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.07);
+}
+
+.card h3 {
+  color: #697386;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.card .number {
+  font-size: 30px;
+  font-weight: bold;
+  color: #3949ab;
+}
+
+/* CONTROLS */
+.controls {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+}
+
+.controls-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+input, select {
+  border: 1px solid #d5dbea;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #3949ab;
+}
+
+.search {
+  flex: 1;
+  min-width: 220px;
+}
+
+button {
+  border: none;
+  padding: 12px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.add-btn {
+  background: #3949ab;
+  color: white;
+}
+
+.add-btn:hover {
+  background: #283593;
+}
+
+/* TABLE */
+.table-container {
+  background: white;
+  border-radius: 15px;
+  overflow-x: auto;
+  box-shadow: 0 5px 18px rgba(0,0,0,.06);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+
+th {
+  background: #eef1f8;
+  padding: 15px;
+  text-align: left;
+  color: #596579;
+  font-size: 13px;
+}
+
+td {
+  padding: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+.status {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.available {
+  background: #dff7ec;
+  color: #087f5b;
+}
+
+.issued {
+  background: #fff0d5;
+  color: #a45b00;
+}
+
+.issue {
+  background: #f39c12;
+  color: white;
+}
+
+.return {
+  background: #16a085;
+  color: white;
+}
+
+.delete {
+  background: #e74c3c;
+  color: white;
+}
+
+.actions button {
+  padding: 7px 10px;
+  font-size: 12px;
+  margin: 2px;
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-box {
+  background: white;
+  width: 100%;
+  max-width: 450px;
+  padding: 25px;
+  border-radius: 18px;
+}
+
+.modal-box h2 {
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel {
+  background: #e9edf5;
+}
+
+.save {
+  background: #3949ab;
+  color: white;
+}
+
+/* EMPTY */
+.empty {
+  text-align: center;
+  padding: 40px;
+  color: #8b94a5;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #8b94a5;
+  font-size: 13px;
+}
+
+/* MOBILE */
+@media(max-width: 800px) {
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .container {
+    width: 94%;
+  }
+}
+
+@media(max-width: 500px) {
+  .dashboard {
+    gap: 10px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card .number {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📚 LibTrack</h1>
+  <p>Smart Library Book Management System</p>
+</header>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <div class="dashboard">
+
+    <div class="card">
+      <h3>Total Books</h3>
+      <div class="number" id="total">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Available Books</h3>
+      <div class="number" id="available">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Issued Books</h3>
+      <div class="number" id="issued">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Categories</h3>
+      <div class="number" id="categories">0</div>
+    </div>
+
+  </div>
+
+  <!-- SEARCH AND FILTER -->
+  <div class="controls">
+
+    <div class="controls-row">
+
+      <input
+        class="search"
+        id="search"
+        placeholder="🔎 Search by title, author or ISBN"
+        oninput="displayBooks()"
+      >
+
+      <select id="filter" onchange="displayBooks()">
+        <option value="all">All Books</option>
+        <option value="available">Available</option>
+        <option value="issued">Issued</option>
+      </select>
+
+      <button class="add-btn" onclick="openModal()">
+        ＋ Add Book
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- BOOK TABLE -->
+  <div class="table-container">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Author</th>
+          <th>Category</th>
+          <th>ISBN</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="bookList"></tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+<footer>
+  LibTrack • Library Management System
+</footer>
+
+
+<!-- ADD BOOK WINDOW -->
+
+<div class="modal" id="modal">
+
+  <div class="modal-box">
+
+    <h2>➕ Add New Book</h2>
+
+    <div class="form-group">
+      <label>Book Title</label>
+      <input id="title" placeholder="Enter book title">
+    </div>
+
+    <div class="form-group">
+      <label>Author</label>
+      <input id="author" placeholder="Enter author name">
+    </div>
+
+    <div class="form-group">
+      <label>Category</label>
+
+      <select id="category">
+        <option>Science</option>
+        <option>Mathematics</option>
+        <option>Literature</option>
+        <option>History</option>
+        <option>Computer</option>
+        <option>General</option>
+      </select>
+
+    </div>
+
+    <div class="form-group">
+      <label>ISBN</label>
+      <input id="isbn" placeholder="Enter ISBN">
+    </div>
+
+    <div class="modal-buttons">
+
+      <button class="cancel" onclick="closeModal()">
+        Cancel
+      </button>
+
+      <button class="save" onclick="addBook()">
+        Add Book
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+/* STARTING BOOKS */
+
+let books = [
+  {
+    id: 1,
+    title: "The Alchemist",
+    author: "Paulo Coelho",
+    category: "Literature",
+    isbn: "9780061122415",
+    status: "Available"
+  },
+
+  {
+    id: 2,
+    title: "A Brief History of Time",
+    author: "Stephen Hawking",
+    category: "Science",
+    isbn: "9780553380163",
+    status: "Issued"
+  },
+
+  {
+    id: 3,
+    title: "Clean Code",
+    author: "Robert C. Martin",
+    category: "Computer",
+    isbn: "9780132350884",
+    status: "Available"
+  },
+
+  {
+    id: 4,
+    title: "Mathematics for Class 10",
+    author: "R. K. Sharma",
+    category: "Mathematics",
+    isbn: "9788121934567",
+    status: "Available"
+  }
+];
+
+
+/* SHOW BOOKS */
+
+function displayBooks() {
+
+  let list = document.getElementById("bookList");
+
+  let search =
+    document.getElementById("search").value.toLowerCase();
+
+  let filter =
+    document.getElementById("filter").value;
+
+  let filteredBooks = books.filter(book => {
+
+    let matchesSearch =
+      book.title.toLowerCase().includes(search) ||
+      book.author.toLowerCase().includes(search) ||
+      book.isbn.toLowerCase().includes(search);
+
+    let matchesFilter =
+      filter === "all" ||
+      book.status.toLowerCase() === filter;
+
+    return matchesSearch && matchesFilter;
+
+  });
+
+
+  if (filteredBooks.length === 0) {
+
+    list.innerHTML = `
+      <tr>
+        <td colspan="6">
+          <div class="empty">
+            📭<br><br>
+            No books found.
+          </div>
+        </td>
+      </tr>
+    `;
+
+  } else {
+
+    list.innerHTML = filteredBooks.map(book => `
+
+      <tr>
+
+        <td>
+          <strong>${book.title}</strong>
+        </td>
+
+        <td>${book.author}</td>
+
+        <td>${book.category}</td>
+
+        <td>${book.isbn}</td>
+
+        <td>
+
+          <span class="status ${
+            book.status === "Available"
+              ? "available"
+              : "issued"
+          }">
+
+            ${book.status}
+
+          </span>
+
+        </td>
+
+        <td class="actions">
+
+          ${
+            book.status === "Available"
+
+            ?
+
+            `<button
+              class="issue"
+              onclick="issueBook(${book.id})">
+              Issue
+            </button>`
+
+            :
+
+            `<button
+              class="return"
+              onclick="returnBook(${book.id})">
+              Return
+            </button>`
+          }
+
+          <button
+            class="delete"
+            onclick="deleteBook(${book.id})">
+            Delete
+          </button>
+
+        </td>
+
+      </tr>
+
+    `).join("");
+
+  }
+
+  updateDashboard();
+}
+
+
+/* DASHBOARD */
+
+function updateDashboard() {
+
+  document.getElementById("total").textContent =
+    books.length;
+
+  document.getElementById("available").textContent =
+    books.filter(book => book.status === "Available").length;
+
+  document.getElementById("issued").textContent =
+    books.filter(book => book.status === "Issued").length;
+
+  document.getElementById("categories").textContent =
+    new Set(books.map(book => book.category)).size;
+}
+
+
+/* ADD BOOK */
+
+function addBook() {
+
+  let title =
+    document.getElementById("title").value.trim();
+
+  let author =
+    document.getElementById("author").value.trim();
+
+  let category =
+    document.getElementById("category").value;
+
+  let isbn =
+    document.getElementById("isbn").value.trim();
+
+
+  if (!title || !author || !isbn) {
+
+    alert("Please fill in all fields.");
+
+    return;
+  }
+
+
+  books.push({
+
+    id: Date.now(),
+
+    title: title,
+
+    author: author,
+
+    category: category,
+
+    isbn: isbn,
+
+    status: "Available"
+
+  });
+
+
+  closeModal();
+
+  clearForm();
+
+  displayBooks();
+
+}
+
+
+/* ISSUE */
+
+function issueBook(id) {
+
+  let book = books.find(book => book.id === id);
+
+  if (book) {
+
+    book.status = "Issued";
+
+    displayBooks();
+
+  }
+
+}
+
+
+/* RETURN */
+
+function returnBook(id) {
+
+  let book = books.find(book => book.id === id);
+
+  if (book) {
+
+    book.status = "Available";
+
+    displayBooks();
+
+  }
+
+}
+
+
+/* DELETE */
+
+function deleteBook(id) {
+
+  let book = books.find(book => book.id === id);
+
+  if (!book) return;
+
+  if (confirm("Delete " + book.title + "?")) {
+
+    books = books.filter(book => book.id !== id);
+
+    displayBooks();
+
+  }
+
+}
+
+
+/* MODAL */
+
+function openModal() {
+
+  document.getElementById("modal").style.display = "flex";
+
+}
+
+function closeModal() {
+
+  document.getElementById("modal").style.display = "none";
+
+}
+
+
+/* CLEAR FORM */
+
+function clearForm() {
+
+  document.getElementById("title").value = "";
+
+  document.getElementById("author").value = "";
+
+  document.getElementById("isbn").value = "";
+
+}
+
+
+/* RUN */
+
+displayBooks();
+
+</script>
+
+</body>
+</html>
